@@ -1,6 +1,6 @@
 # Sweety – Blood Glucose Tracker
 
-A MERN + PostgreSQL web app where a diabetes patient records up to 4 blood glucose
+Full-Stack blood glucose tracker built with React, Node.js, Express, PostgreSQL and Docker where a diabetes patient records up to 4 blood glucose
 readings per day (Morning fasting, After breakfast, After lunch, After dinner) and
 views daily, month-to-date and monthly reports.
 
@@ -11,6 +11,8 @@ views daily, month-to-date and monthly reports.
 - One reading per slot per day; max 4 readings per day; no future dates
 - Reports: highest, lowest, average (1 decimal), reading count, per-slot daily list
 - Line chart of readings (Recharts) and pagination support on `GET /api/readings`
+- Demo login button, Low/Normal/High status badges, out-of-range warning card
+- CSV export: `GET /api/reports/export?date=&type=` downloads a .csv report
 - Docker Compose setup for PostgreSQL + API
 
 ## Project structure
@@ -92,6 +94,7 @@ npm test
 | PUT    | /api/readings/:id     | Edit reading                       |
 | DELETE | /api/readings/:id     | Delete reading                     |
 | GET    | /api/reports          | Report (`?date=&type=daily\|mtd\|monthly`) |
+| GET    | /api/reports/export   | Same report as downloadable CSV |
 
 All `/api/readings` and `/api/reports` routes require `Authorization: Bearer <token>`.
 
@@ -102,6 +105,10 @@ All `/api/readings` and `/api/reports` routes require `Authorization: Bearer <to
 - **"Monthly" report** means the whole *previous* calendar month relative to the
   selected date, per the spec.
 - **Average** is rounded to 1 decimal place.
+- **Glucose status ranges** (`shared/glucose.js`, used by both client and server):
+  fasting (Morning) Low <70 / Normal 70–99 / High ≥100; post-meal slots
+  Low <70 / Normal <140 / High ≥140 mg/dl. Warning card appears when ≥2
+  readings in the selected period are out of range.
 - Dates are compared in the server's local timezone; the client sends `YYYY-MM-DD`.
 - With more time I would add: Redis caching for reports, BullMQ reminder job,
   doctor/patient roles, refresh tokens, and E2E tests (Playwright).

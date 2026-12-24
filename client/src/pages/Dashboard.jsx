@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, getUser, clearSession } from '../api.js';
+import { classifyGlucose, STATUS_META } from '../../../shared/glucose.js';
 import ReadingForm from '../components/ReadingForm.jsx';
 import Report from '../components/Report.jsx';
 
@@ -73,7 +74,12 @@ export default function Dashboard() {
             {readings.map((r) => (
               <div key={r.id} className="px-4 py-2.5 flex items-center justify-between text-sm">
                 <span className="text-gray-600">{r.slot}</span>
-                <span className="font-medium">{r.value} mg/dl</span>
+                <span className="flex items-center gap-2">
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_META[classifyGlucose(r.slot, r.value)].badgeClass}`}>
+                    {STATUS_META[classifyGlucose(r.slot, r.value)].label}
+                  </span>
+                  <span className="font-medium">{r.value} mg/dl</span>
+                </span>
                 <span className="flex gap-3">
                   <button className="text-teal-600 hover:underline" onClick={() => setEditing(r)}>Edit</button>
                   <button className="text-red-600 hover:underline" onClick={() => remove(r.id)}>Delete</button>

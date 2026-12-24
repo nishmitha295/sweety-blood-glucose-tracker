@@ -10,6 +10,21 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const demoLogin = async () => {
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const data = await api.login({ email: 'demo@sweety.app', password: 'password123' });
+      setSession(data.token, data.user);
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Demo login failed. Run `npm run seed` first.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -85,6 +100,16 @@ export default function AuthPage() {
             {loading ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
           </button>
         </form>
+        {mode === 'login' && (
+          <button
+            type="button"
+            onClick={demoLogin}
+            disabled={loading}
+            className="mt-3 w-full border border-teal-600 text-teal-700 py-2 rounded-lg text-sm font-medium hover:bg-teal-50 disabled:opacity-50"
+          >
+            Try Demo Account
+          </button>
+        )}
       </div>
     </div>
   );

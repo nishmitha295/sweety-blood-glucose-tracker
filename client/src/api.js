@@ -42,4 +42,11 @@ export const api = {
   updateReading: (id, body) => request(`/api/readings/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteReading: (id) => request(`/api/readings/${id}`, { method: 'DELETE' }),
   report: (params) => request(`/api/reports?${new URLSearchParams(params)}`),
+  exportReport: async (params) => {
+    const res = await fetch(`/api/reports/export?${new URLSearchParams(params)}`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    if (!res.ok) throw new Error('Could not export report.');
+    return res.blob();
+  },
 };
