@@ -1,12 +1,12 @@
+
 require('dotenv').config();
 const { Pool } = require('pg');
 
 const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 5432),
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-  database: process.env.DB_NAME || 'sweety',
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
 
 async function initDb() {
@@ -31,7 +31,8 @@ async function initDb() {
       CONSTRAINT value_range CHECK (value BETWEEN 40 AND 600)
     );
 
-    CREATE INDEX IF NOT EXISTS idx_readings_user_date ON readings(user_id, date);
+    CREATE INDEX IF NOT EXISTS idx_readings_user_date
+    ON readings(user_id, date);
   `);
 }
 
